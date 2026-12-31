@@ -1,0 +1,26 @@
+name: Archive visual and privacy review
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  visual-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/review.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archive-review-screenshots
+          path: test-output/
+          if-no-files-found: error
+          retention-days: 7
