@@ -40,11 +40,14 @@ const server=http.createServer((req,res)=>{
       assert.equal(status.scrollWidth,status.width,name+' has horizontal overflow');
       assert.equal(status.logo,1080,name+' logo missing');
       assert.equal(status.iframeCount,0);
+      assert.equal(await page.getByRole('button',{name:'Load film on YouTube'}).count(),3);
       assert.match(status.title,/Mhaephor/);
       assert.equal(status.verse,'Perhaps I am all that I could have been.\nPerhaps I am something yet unwritten.');
-      assert.ok(status.links.every(link=>link.startsWith('#')||link==='feed.xml'||link==='https://www.youtube.com/@mhaephor'));
+      assert.ok(status.links.every(link=>link.startsWith('#')||link==='feed.xml'||link==='https://www.youtube.com/@mhaephor'||/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(link)));
       assert.equal(external.length,0,'Unexpected external request');
       await page.screenshot({path:'test-output/'+name+'.png',fullPage:true});
+      await page.getByRole('button',{name:'Load film on YouTube'}).first().click();
+      assert.match(await page.locator('.player iframe').first().getAttribute('src'),/^https:\/\/www\.youtube-nocookie\.com\/embed\/-X3Mh0pJIyY\?autoplay=0/);
       await page.getByRole('link',{name:'Enter the archive'}).click();
       await page.waitForURL(base+'/#archive');
       assert.equal(errors.length,0,errors.join('\n'));

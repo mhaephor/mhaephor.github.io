@@ -1,10 +1,28 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-<channel>
-<title>Mhaephor — The Silent Witness · The Unwritten</title>
-<link>https://mhaephor.github.io/</link>
-<description>A cinematic archive.</description>
-<language>en</language>
-<atom:link href="https://mhaephor.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-</channel>
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Mhaephor — The Silent Witness · The Unwritten</title>
+    <link>https://mhaephor.github.io/</link>
+    <description>A cinematic archive.</description>
+    <language>en</language>
+    <atom:link href="https://mhaephor.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>They Are Already Watching | Mhaephor — The Unwritten Eternity</title>
+      <link>https://mhaephor.github.io/#they-are-already-watching</link>
+      <description>They are already watching. You just haven't seen them yet.</description>
+      <guid isPermaLink="true">https://mhaephor.github.io/#they-are-already-watching</guid>
+    </item>
+    <item>
+      <title>Something Yet Unwritten | Mhaephor</title>
+      <link>https://mhaephor.github.io/#something-yet-unwritten</link>
+      <description>Something Yet Unwritten | Mhaephor</description>
+      <guid isPermaLink="true">https://mhaephor.github.io/#something-yet-unwritten</guid>
+    </item>
+    <item>
+      <title>There Is Still So Much to Discover | Mhaephor</title>
+      <link>https://mhaephor.github.io/#there-is-still-so-much-to-discover</link>
+      <description>There Is Still So Much to Discover | Mhaephor</description>
+      <guid isPermaLink="true">https://mhaephor.github.io/#there-is-still-so-much-to-discover</guid>
+    </item>
+  </channel>
 </rss>
