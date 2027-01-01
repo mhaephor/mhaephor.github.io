@@ -13,3 +13,6 @@
 .player.portrait{aspect-ratio:9/16;max-width:200px;margin-left:auto;margin-right:auto}
 .film-button{text-align:center}.film-button:before{content:"▶";font-size:1rem;display:block;color:var(--gold);margin-bottom:.35rem}
 @media(max-width:720px){.film-list{grid-template-columns:minmax(0,1fr)}.entry.featured{display:block;padding:1.4rem}.featured .player{margin:1rem 0}.featured h3{font-size:1.8rem}.player.portrait{max-width:220px}}
+
+/* Compact publication details; no layout change for legacy cards. */
+.publication-meta p{margin:.35rem 0;font-size:.78rem;overflow-wrap:anywhere}.publication-meta time{letter-spacing:normal}.featured>.publication-meta{grid-column:1/-1}
