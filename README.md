@@ -1,11 +1,44 @@
 # Mhaephor
 
-The Silent Witness · The Unwritten
+*The Silent Witness · The Unwritten*
 
-A cinematic archive. Films are embedded from the approved public YouTube channel; no source video files are hosted here.
+> Perhaps I am all that I could have been.  
+> Perhaps I am something yet unwritten.
 
-## Content
-Use strict JSON. The manifest at `content/index.json` lists numbered volumes in order for each category. Each volume supports at most 100 entries; add `films-2.json` or `chronicles-2.json` when needed. Entry fields: stable lowercase-hyphen id, optional verified ISO release date, title, optional preview, paragraphs array, public and sourceConfirmed flags. Film entries also require an exact 11-character YouTube ID and format (film or short); one film can be marked featured. Verification of public channel ownership and visibility is required before adding a release; leave date and preview absent if not verified. The frontend rejects malformed volumes and duplicate IDs. Keep the existing design and only update content records and the corresponding RSS entries. Never include unpublished drafts, private information or contact details in content metadata.
+The archive is a quiet place for cinema, literature and the questions that remain when a story ends. Images become reflections; a few words can hold an entire silence. Here, the visual and the written meet in an exploration of philosophy, mythology, imagination and the human condition.
+
+[Enter the archive](https://mhaephor.github.io/) · [Watch the films](https://www.youtube.com/@mhaephor) · [Subscribe via RSS](https://mhaephor.github.io/feed.xml)
+
+## The archive
+
+- **Films:** cinematic works and short visual narratives from the verified public Mhaephor YouTube channel. The archive includes *They Are Already Watching*, *Something Yet Unwritten*, *There Is Still So Much to Discover*, *The Silent Witness · The Unwritten* and *2027 — A New Year. An Unwritten Eternity*.
+- **Chronicles:** a dedicated written archive for verses, reflections and stories as they are released. This shelf remains unwritten until an approved work is available.
+
+The cinematic presentation is built with an original Mhaephor emblem and a restrained obsidian, violet and ivory palette. The site uses a lightweight, static archive. Films are embedded through the privacy-enhanced YouTube player only after a visitor selects Play; no source video files are hosted here.
+
+## Archive structure
+
+| Path | Purpose |
+| --- | --- |
+| [`index.html`](index.html) | The public archive and navigation |
+| [`assets/archive.css`](assets/archive.css) | Visual identity and responsive layout |
+| [`assets/archive.js`](assets/archive.js) | Safe rendering, content validation and film playback |
+| [`content/index.json`](content/index.json) | The ordered, numbered content-volume manifest |
+| [`content/films-1.json`](content/films-1.json) | Published film records |
+| [`content/chronicles-1.json`](content/chronicles-1.json) | Written archive records |
+| [`feed.xml`](feed.xml) | Public RSS syndication |
+
+## Editorial contributions
+
+Every editorial PR should contain exactly one approved post or film entry and its corresponding RSS metadata. Begin with the current master, use strict JSON, respect the existing layout and separate content changes from core code changes.
+
+1. Verify the title, approved preview or written content, public source, and actual release metadata. Never invent a date, lore, timestamp or source; never include private identity links.
+2. Update the relevant numbered volume. The manifest lists each volume in order per category. Each supports at most 100 entries; create `films-2.json` or `chronicles-2.json` and update the manifest when rollover is necessary.
+3. Preserve stable IDs and existing records. Each entry has a lowercase-hyphen ID, title, paragraphs array, and `public` and `sourceConfirmed` flags; when verified, add an ISO release date and preview. For films require an exact 11-character YouTube ID and format (`film` or `short`); only one film may be featured. Check the source is a confirmed, visible Mhaephor public release. Leave unknown metadata absent or null where supported; do not replace it with fabricated values.
+4. Update RSS using the stable canonical fragment URL and GUID. Keep all previous data, links and design intact. Do not add unpublished drafts, private information or contact details.
+5. Open a single-entry PR, verify the exact diff and allow the archive visual/privacy and RSS consistency checks to pass before merging. Review the live archive and feed following publication. Core schema, player, validation, styling and tests belong in separate developer PRs.
+
+The frontend rejects malformed volumes and duplicate IDs. Editorial changes do not include layout code, workflow changes or uploaded source video.
 
 ## Verified publication metadata
 
