@@ -44,16 +44,21 @@ const platformPermalinks={
 function socialPermalink(platform,url){
   return typeof platform==='string'&&Object.hasOwn(platformPermalinks,platform)&&typeof url==='string'&&url.length<=300&&platformPermalinks[platform].exec(url)?.[0]===url;
 }
+function permalinkKey(platform,url){
+  if(platform==='youtube')return platform+':'+url.slice(-11);
+  const u=new URL(url),path=u.pathname.replace(/\/$/,'');
+  return platform+':'+path.replace(/(^|\/)@?mhaephor(?=\/|$)/ig,m=>m.toLowerCase());
+}
 function validatePublication(entry,category,now=Date.now()){
   actualTime(entry.published_at,now);actualTime(entry.website_published_at,now);
   if(entry.social_publications===undefined)return;
-  if(!Array.isArray(entry.social_publications)||entry.social_publications.length>Object.keys(socialLabels).length)throw new Error('Invalid social publications');
-  const platforms=new Set(),urls=new Set();
+  if(!Array.isArray(entry.social_publications)||entry.social_publications.length>20)throw new Error('Invalid social publications');
+  const urls=new Set();
   for(const p of entry.social_publications){
-    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).sort().join(',')!=='platform,published_at,url'||!socialPermalink(p.platform,p.url)||platforms.has(p.platform)||urls.has(p.url))throw new Error('Invalid or duplicate public permalink');
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).sort().join(',')!=='platform,published_at,url'||!socialPermalink(p.platform,p.url)||urls.has(permalinkKey(p.platform,p.url)))throw new Error('Invalid or duplicate public permalink');
     if(category==='films'&&p.platform==='youtube'&&!p.url.endsWith(entry.youtubeId))throw new Error('YouTube publication must match film');
     actualTime(p.published_at,now);
-    platforms.add(p.platform);urls.add(p.url);
+    urls.add(permalinkKey(p.platform,p.url));
   }
 }
 function timestampLabel(value){
@@ -129,7 +134,7 @@ async function loadArchive(){
     for(const value of data.entries){
       const entry=validateEntry(value,category);if(seen.has(entry.id))throw new Error('Duplicate entry');seen.add(entry.id);
       if(category==='films'){if(seenVideos.has(entry.youtubeId))throw new Error('Duplicate video');seenVideos.add(entry.youtubeId);}
-      for(const publication of entry.social_publications||[]){if(seenPublications.has(publication.url))throw new Error('Duplicate archive permalink');seenPublications.add(publication.url);}
+      for(const publication of entry.social_publications||[]){const key=permalinkKey(publication.platform,publication.url);if(seenPublications.has(key))throw new Error('Duplicate archive permalink');seenPublications.add(key);}
       entries[category].push(entry);
     }
   }
