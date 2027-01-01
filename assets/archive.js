@@ -13,6 +13,7 @@ function validateEntry(entry, category){
   if(category==='chronicles' && Object.hasOwn(entry,'youtubeId'))throw new Error('Film IDs belong in film volumes');
   return entry;
 }
+let activeFilm = null;
 function makeCard(entry,category){
   const card=el('article',undefined,category==='films'?'entry':'entry chronicle');
   card.id=entry.id;
@@ -22,11 +23,14 @@ function makeCard(entry,category){
   card.append(el('h3',entry.title));if(entry.preview)card.append(el('p',entry.preview));
   if(category==='films'){
     const box=el('div',undefined,entry.format==='short'?'player portrait':'player');
-    const button=el('button','Load film on YouTube','film-button');button.type='button';
-    button.addEventListener('click',()=>{
-      const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+entry.youtubeId+'?autoplay=0&rel=0';
-      frame.title=entry.title;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='encrypted-media; picture-in-picture; fullscreen';box.replaceChildren(frame);frame.focus();
-    },{once:true});box.append(button);card.append(box);
+    const showPlayButton=()=>{
+      const button=el('button','Play film on YouTube','film-button');button.type='button';
+      button.addEventListener('click',()=>{
+        if(activeFilm)activeFilm();
+        const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+entry.youtubeId+'?autoplay=1&playsinline=1&rel=0';
+        frame.title=entry.title;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';box.replaceChildren(frame);activeFilm=showPlayButton;frame.focus();
+      },{once:true});box.replaceChildren(button);
+    };showPlayButton();card.append(box);
     const fallback=el('a','Watch on YouTube ↗');fallback.href='https://www.youtube.com/watch?v='+entry.youtubeId;fallback.target='_blank';fallback.rel='noopener noreferrer';card.append(fallback);
   }
   if(entry.paragraphs.length){const details=el('details');details.append(el('summary','Read the complete entry'));entry.paragraphs.forEach(p=>details.append(el('p',p)));card.append(details);}
