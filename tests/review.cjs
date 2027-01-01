@@ -18,6 +18,10 @@ const server=http.createServer((req,res)=>{
   fs.mkdirSync('test-output',{recursive:true});
   const browser=await chromium.launch({headless:true});
   try{
+    const manifest=JSON.parse(fs.readFileSync(path.join(root,'content/index.json'),'utf8'));
+    const films=manifest.volumes.filter(x=>x.startsWith('films-')).flatMap(x=>JSON.parse(fs.readFileSync(path.join(root,'content',x),'utf8')).entries);
+    const sorted=films.slice().sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured))||(b.date||'').localeCompare(a.date||''));
+    assert.ok(sorted.length>0);
     for(const [name,viewport] of Object.entries({mobile:{width:390,height:844},desktop:{width:1440,height:900}})){
       const context=await browser.newContext({viewport});
       const page=await context.newPage();
@@ -40,14 +44,20 @@ const server=http.createServer((req,res)=>{
       assert.equal(status.scrollWidth,status.width,name+' has horizontal overflow');
       assert.equal(status.logo,1080,name+' logo missing');
       assert.equal(status.iframeCount,0);
-      assert.equal(await page.getByRole('button',{name:'Load film on YouTube'}).count(),3);
+      assert.equal(await page.getByRole('button',{name:'Play film on YouTube'}).count(),sorted.length);
       assert.match(status.title,/Mhaephor/);
       assert.equal(status.verse,'Perhaps I am all that I could have been.\nPerhaps I am something yet unwritten.');
       assert.ok(status.links.every(link=>link.startsWith('#')||link==='feed.xml'||link==='https://www.youtube.com/@mhaephor'||/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(link)));
       assert.equal(external.length,0,'Unexpected external request');
       await page.screenshot({path:'test-output/'+name+'.png',fullPage:true});
-      await page.getByRole('button',{name:'Load film on YouTube'}).first().click();
-      assert.match(await page.locator('.player iframe').first().getAttribute('src'),/^https:\/\/www\.youtube-nocookie\.com\/embed\/-X3Mh0pJIyY\?autoplay=0/);
+      await page.getByRole('button',{name:'Play film on YouTube'}).first().click();
+      assert.equal(await page.locator('.player iframe').first().getAttribute('src'),'https://www.youtube-nocookie.com/embed/'+sorted[0].youtubeId+'?autoplay=1&playsinline=1&rel=0');
+      assert.match(await page.locator('.player iframe').first().getAttribute('allow'),/autoplay/);
+      if(sorted.length>1){
+        await page.getByRole('button',{name:'Play film on YouTube'}).first().click();
+        assert.equal(await page.locator('.player iframe').count(),1);
+        assert.equal(await page.locator('.player iframe').first().getAttribute('src'),'https://www.youtube-nocookie.com/embed/'+sorted[1].youtubeId+'?autoplay=1&playsinline=1&rel=0');
+      }
       await page.getByRole('link',{name:'Enter the archive'}).click();
       await page.waitForURL(base+'/#archive');
       assert.equal(errors.length,0,errors.join('\n'));
