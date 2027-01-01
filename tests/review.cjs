@@ -15,6 +15,9 @@ for(const bad of ['2021-02-29T00:00:00Z','2020-02-30T00:00:00Z','2020-01-01T24:0
 for(const bad of ['javascript:alert(1)','https://www.youtube.com.evil.example/watch?v=abcdefghijk','https://www.youtube.com/watch?v=abcdefghijk&token=secret','https://www.tiktok.com/@other/video/123'])assert.equal(socialPermalink('youtube',bad),false);
 assert.equal(socialPermalink('tiktok','https://www.tiktok.com/@other/video/123'),false);
 assert.throws(()=>validateEntry({...confirmed,social_publications:[...confirmed.social_publications,confirmed.social_publications[0]]},'films'));
+assert.throws(()=>validateEntry({...confirmed,social_publications:[...confirmed.social_publications,{platform:'youtube',url:'https://www.youtube.com/shorts/abcdefghijk',published_at:null}]},'films'));
+assert.throws(()=>validateEntry({...confirmed,social_publications:[...confirmed.social_publications,{platform:'instagram',url:'https://www.instagram.com/p/test01',published_at:null}]},'films'));
+assert.doesNotThrow(()=>validateEntry({...confirmed,social_publications:[...confirmed.social_publications,{platform:'instagram',url:'https://www.instagram.com/reel/test02/',published_at:null}]},'films'));
 assert.throws(()=>validateEntry({...confirmed,social_publications:[{platform:'youtube',url:'https://www.youtube.com/watch?v=xxxxxxxxxxx',published_at:null}]},'films'));
 assert.ok(compareEntries({...fixture,featured:true},confirmed)<0);
 assert.ok(compareEntries(confirmed,{...fixture,date:'2020-02-28'})<0);
